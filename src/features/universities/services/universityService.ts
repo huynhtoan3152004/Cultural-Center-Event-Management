@@ -1,0 +1,83 @@
+// src/features/universities/services/universityService.ts
+import axiosInstance from "@/config/axiosInstance";
+import {
+  CreateUniversity,
+  University,
+  UpdateUniversity,
+} from "../types/universities";
+import type { PaginatedResponse, PaginationParams } from "@/utils/apiResponse";
+
+const endpoint = "/universities";
+const endpoint2 = "/admin/universities";
+
+export const universityService = {
+  /** 🔹 Lấy tất cả universities với pagination (format mới: { data: [...], meta: {...} }) */
+  async getAll(
+    params?: PaginationParams
+  ): Promise<PaginatedResponse<University>> {
+    try {
+      const queryParams: Record<string, any> = {
+        page: params?.page ?? 1,
+        size: params?.size ?? 10,
+      };
+
+      const res = await axiosInstance.get<any>(endpoint, {
+        params: queryParams,
+      });
+      const responseData = res.data;
+
+      if (
+        responseData?.data &&
+        Array.isArray(responseData.data) &&
+        responseData.meta
+      ) {
+        return responseData as PaginatedResponse<University>;
+      }
+      if (responseData?.data && responseData?.meta) {
+        return responseData as PaginatedResponse<University>;
+      }
+      return responseData as PaginatedResponse<University>;
+    } catch (error) {
+      console.error(
+        "❌ [getAll] Lỗi khi lấy danh sách các trường đại học:",
+        error
+      );
+      throw error;
+    }
+  },
+
+  /** 🔹 Tạo mới university */
+  async create(data: CreateUniversity): Promise<University> {
+    try {
+      const res = await axiosInstance.post<University>(endpoint2, data);
+      return res.data;
+    } catch (error) {
+      console.error("❌ [create] Lỗi khi tạo university:", error);
+      throw error;
+    }
+  },
+
+  /** 🔹 Cập nhật university theo ID */
+  async update(id: string, data: UpdateUniversity): Promise<University> {
+    try {
+      const res = await axiosInstance.put<University>(
+        `${endpoint2}/${id}`,
+        data
+      );
+      return res.data;
+    } catch (error) {
+      console.error(`❌ [update] Lỗi khi cập nhật university ID ${id}:`, error);
+      throw error;
+    }
+  },
+
+  /** 🔹 Xoá university theo ID */
+  async delete(id: string): Promise<void> {
+    try {
+      await axiosInstance.delete(`${endpoint2}/${id}`);
+    } catch (error) {
+      console.error(`❌ [delete] Lỗi khi xóa university ID ${id}:`, error);
+      throw error;
+    }
+  },
+};
